@@ -29,6 +29,10 @@ jobs:
           # Empreinte du serveur, pour éviter la question interactive
           ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
 
+      # Version dans les URL des CSS/JS : force les navigateurs à recharger après chaque déploiement
+      - name: Versionner les fichiers
+        run: sed -i "s/__VERSION__/${GITHUB_SHA::8}/g" index.html
+
       # Envoi par rsync via SSH : seuls les fichiers modifiés sont transférés
       - name: Envoyer les fichiers
         run: |
