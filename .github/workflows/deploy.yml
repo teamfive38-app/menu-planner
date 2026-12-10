@@ -13,20 +13,26 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.FTP_USERNAME }}
+      SSHPASS: ${{ secrets.FTP_PASSWORD }}
+      REMOTE_DIR: /home/teamfivejr/www/planner/
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      # Envoi FTP : seuls les fichiers modifiés sont transférés
-      - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftp
-          # Chemin vu par le compte FTP (racine FTP = /home/teamfivejr)
-          server-dir: /www/planner/
-          exclude: |
-            **/.git*
-            **/.git*/**
-            .github/**
-            README.md
+      - name: Préparer SSH
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq sshpass rsync
+          mkdir -p ~/.ssh
+          # Empreinte du serveur, pour éviter la question interactive
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      # Envoi par rsync via SSH : seuls les fichiers modifiés sont transférés
+      - name: Envoyer les fichiers
+        run: |
+          rsync -rltvz \
+            --exclude '.git*' --exclude '.github' --exclude 'README.md' \
+            -e "sshpass -e ssh" \
+            ./ "$SSH_USER@$SSH_HOST:$REMOTE_DIR"
