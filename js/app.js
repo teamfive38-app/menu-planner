@@ -181,10 +181,10 @@
   function chipHTML(tag, source) {
     const name = escapeHTML(tag.name);
     const icon = `<span class="tag_icon" aria-hidden="true">${escapeHTML(tagIcon(tag))}</span>`;
-    // Dans les repas : icône seule (nom en infobulle et pour les lecteurs d'écran)
+    // Dans les repas : grande icône avec le nom en dessous
     if (source === 'slot') {
       return `<span class="tag_chip is-icon" data-cat="${tag.category}" data-tag="${tag.id}" data-source="slot" tabindex="0" title="${name}">` +
-        `${icon}<span class="sr-only">${name}</span>` +
+        `${icon}<span class="tag_name">${name}</span>` +
         `<button class="tag_remove" type="button" aria-label="Retirer ${name}" tabindex="-1">×</button></span>`;
     }
     return `<span class="tag_chip" data-cat="${tag.category}" data-tag="${tag.id}" data-source="${source}" tabindex="0">` +
