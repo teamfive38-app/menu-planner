@@ -23,6 +23,7 @@ jobs:
 
       - name: Préparer SSH
         run: |
+          sudo apt-get update -qq
           sudo apt-get install -y -qq sshpass rsync
           mkdir -p ~/.ssh
           # Empreinte du serveur, pour éviter la question interactive
