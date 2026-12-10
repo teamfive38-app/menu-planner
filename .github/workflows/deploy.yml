@@ -31,7 +31,10 @@ jobs:
 
       # Version dans les URL des CSS/JS : force les navigateurs à recharger après chaque déploiement
       - name: Versionner les fichiers
-        run: sed -i "s/__VERSION__/${GITHUB_SHA::8}/g" index.html
+        run: |
+          # Version affichée à côté du titre : n° de déploiement + date (heure de Paris)
+          BUILD="v${GITHUB_RUN_NUMBER} · $(TZ=Europe/Paris date +'%d/%m %H:%M')"
+          sed -i -e "s/__VERSION__/${GITHUB_SHA::8}/g" -e "s|__BUILD__|${BUILD}|g" index.html
 
       # Envoi par rsync via SSH : seuls les fichiers modifiés sont transférés
       - name: Envoyer les fichiers

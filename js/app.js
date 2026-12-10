@@ -777,6 +777,10 @@
     e.target.value = ''; closeMenus();
   });
 
+  // Hors déploiement (fichier ouvert en local), la version n'est pas remplacée
+  const versionEl = $('#app-version');
+  if (versionEl.textContent.includes('__BUILD__')) { versionEl.textContent = 'dev'; versionEl.title = 'Version locale'; }
+
   renderSelects();
   updateIconPlaceholder();
   renderLibrary();
