@@ -16,13 +16,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Envoi FTPS : seuls les fichiers modifiés sont transférés
+      # Envoi FTP : seuls les fichiers modifiés sont transférés
       - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
+          protocol: ftp
           # Chemin vu par le compte FTP (racine FTP = /home/teamfivejr)
           server-dir: /www/planner/
           exclude: |
