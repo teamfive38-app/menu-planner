@@ -16,7 +16,8 @@
   --cat-fish: #3f7fb5;
   --cat-carb: #c6922d;
   --cat-veg: #4c9a54;
-  --cat-dish: #8a5bb0;
+  --cat-dish: #e07b2a;
+  --cat-special: #8a5bb0;
 }
 
 /* ---------- Base ---------- */
@@ -30,6 +31,7 @@ body {
   background: var(--bg);
 }
 button, input, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
 h1 { margin: 0; }
 
 /* ---------- Client-First globals ---------- */
@@ -82,6 +84,7 @@ h1 { margin: 0; }
   border: 0; background: none; border-radius: 6px; cursor: pointer;
 }
 .menu_item:hover { background: var(--bg); }
+.menu_item.is-danger { color: var(--danger); }
 
 /* ---------- Layout ---------- */
 .main-wrapper { padding: 1.25rem 0 3rem; }
@@ -96,7 +99,12 @@ h1 { margin: 0; }
   border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
   transition: background .15s, border-color .15s;
 }
-.library_head { display: flex; gap: .5rem; }
+.library_head { display: grid; grid-template-columns: 1fr auto; gap: .5rem; }
+.library_head #search { grid-column: 1 / -1; }
+.library_add { grid-template-columns: 1fr 7rem auto auto; }
+.library_manage-hint { display: none; margin: -.25rem 0 0; color: var(--danger); }
+.library_component.is-managing .library_manage-hint { display: block; }
+.library_component.is-managing .library_chips .tag_chip { cursor: pointer; }
 .library_add { display: grid; grid-template-columns: 1fr 7rem auto; gap: .35rem; }
 .library_list { overflow-y: auto; overscroll-behavior: contain; margin: 0 -.25rem; padding: 0 .25rem; flex: 1; }
 .library_group + .library_group { margin-top: .9rem; }
@@ -142,13 +150,14 @@ body.is-dragging-from-slot .library_remove-hint { display: block; }
 }
 .tag_remove:hover { background: var(--danger-soft); color: var(--danger); }
 .library_component:not(.is-managing) .library_chips .tag_remove { display: none; }
-.library_component.is-managing .library_chips .tag_chip { cursor: default; }
 
 .tag_chip[data-cat="meat"] { --cat: var(--cat-meat); }
 .tag_chip[data-cat="fish"] { --cat: var(--cat-fish); }
 .tag_chip[data-cat="carb"] { --cat: var(--cat-carb); }
 .tag_chip[data-cat="veg"]  { --cat: var(--cat-veg); }
 .tag_chip[data-cat="dish"] { --cat: var(--cat-dish); }
+.tag_chip[data-cat="special"] { --cat: var(--cat-special); }
+.tag_chip.is-replaced { opacity: .45; text-decoration: line-through; }
 
 /* Fantôme qui suit le pointeur */
 .tag_chip.is-ghost {
@@ -185,12 +194,24 @@ body.is-dragging-from-slot .library_remove-hint { display: block; }
 .planner_day-date { font-size: .8rem; color: var(--muted); }
 
 .planner_slot {
-  position: relative; min-height: 4.25rem; padding: .5rem;
+  position: relative; min-height: 4.25rem; padding: .5rem .5rem 1.6rem;
   display: flex; flex-wrap: wrap; align-content: flex-start; gap: .35rem;
   border-radius: var(--radius); background: var(--surface);
   border: 1px solid var(--border); box-shadow: var(--shadow);
   transition: background .12s, border-color .12s, box-shadow .12s;
 }
+.planner_slot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Recopier le soir au midi du lendemain */
+.planner_slot-copy {
+  position: absolute; right: .35rem; bottom: .3rem;
+  padding: .1rem .4rem; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--surface); color: var(--muted); font-size: .72rem; cursor: pointer;
+  opacity: 0; transition: opacity .12s;
+}
+.planner_slot:hover .planner_slot-copy, .planner_slot-copy:focus-visible { opacity: 1; }
+.planner_slot-copy:hover { color: var(--accent); border-color: var(--accent); }
+@media (hover: none) { .planner_slot-copy { opacity: .8; } }
+body.is-dragging .planner_slot-copy { display: none; }
 .planner_slot-empty {
   margin: auto; color: #b9b3a7; font-size: .8rem; pointer-events: none;
 }
@@ -206,13 +227,6 @@ body.is-dragging .planner_slot.is-duplicate { border-color: var(--danger); backg
 body.has-selection .planner_slot { cursor: copy; border-style: dashed; border-color: var(--accent); }
 body.has-selection .planner_slot:hover { background: var(--accent-soft); }
 
-/* Repère d'insertion (positionné en absolu : aucun décalage de mise en page) */
-.planner_marker {
-  position: absolute; width: 3px; border-radius: 2px; background: var(--accent);
-  pointer-events: none; display: none;
-  box-shadow: 0 0 0 2px rgba(47,111,94,.15);
-}
-.planner_marker.is-visible { display: block; }
 
 body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
 body.is-dragging { user-select: none; -webkit-user-select: none; }

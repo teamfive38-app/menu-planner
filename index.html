@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f6f5e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <title>Menu hebdo</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -15,18 +18,27 @@
             <h1 class="heading-style-h3">Menu hebdo</h1>
             <div class="week-nav_component">
               <button class="button is-icon" data-action="prev-week" aria-label="Semaine précédente">‹</button>
-              <button class="button is-text" data-action="this-week" id="week-label"></button>
+              <button class="button is-text" data-action="this-week" id="week-label" title="Revenir à la semaine en cours"></button>
               <button class="button is-icon" data-action="next-week" aria-label="Semaine suivante">›</button>
             </div>
             <div class="header_actions">
               <button class="button is-secondary" data-action="undo" id="undo-btn" disabled>Annuler</button>
-              <button class="button is-secondary" data-action="clear-week">Vider la semaine</button>
+              <details class="menu_component">
+                <summary class="button is-secondary">Semaine</summary>
+                <div class="menu_dropdown">
+                  <button class="menu_item" data-action="duplicate-prev">Dupliquer la semaine précédente</button>
+                  <button class="menu_item" data-action="copy-all-dinners">Copier les soirs vers le midi du lendemain</button>
+                  <button class="menu_item" data-action="export-week">Exporter la semaine (JSON)</button>
+                  <label class="menu_item">Importer une semaine (JSON)<input type="file" accept="application/json,.json" id="import-week" hidden></label>
+                  <button class="menu_item is-danger" data-action="clear-week">Vider la semaine</button>
+                </div>
+              </details>
               <details class="menu_component">
                 <summary class="button is-secondary">Produits</summary>
                 <div class="menu_dropdown">
                   <button class="menu_item" data-action="export-tags">Exporter les produits (JSON)</button>
-                  <label class="menu_item">Importer des produits (JSON)<input type="file" accept="application/json,.json" id="import-input" hidden></label>
-                  <button class="menu_item" data-action="reset-tags">Restaurer les produits par défaut</button>
+                  <label class="menu_item">Importer des produits (JSON)<input type="file" accept="application/json,.json" id="import-tags" hidden></label>
+                  <button class="menu_item is-danger" data-action="reset-tags">Restaurer les produits par défaut</button>
                 </div>
               </details>
             </div>
@@ -40,20 +52,23 @@
         <div class="container-large">
           <div class="layout_component">
 
-            <!-- Bibliothèque de produits : source du glisser, et zone de suppression quand on y relâche un produit du menu -->
+            <!-- Bibliothèque : source du glisser, et zone de suppression quand on y relâche un produit du menu -->
             <aside class="library_component" data-dropzone="remove">
               <div class="library_head">
-                <input type="search" class="form_input" id="search" placeholder="Rechercher un produit…" autocomplete="off">
+                <input type="search" class="form_input" id="search" placeholder="Rechercher…" autocomplete="off">
+                <select class="form_input library_filter" id="filter" aria-label="Catégorie"></select>
                 <button class="button is-small" data-action="toggle-manage" id="manage-btn" aria-pressed="false">Gérer</button>
               </div>
-              <form class="library_add" id="add-form" autocomplete="off">
-                <input class="form_input is-small" name="name" placeholder="Nouveau produit" required maxlength="40">
-                <select class="form_input is-small" name="category" id="add-category"></select>
-                <button class="button is-small" type="submit">Ajouter</button>
+              <form class="library_add" id="tag-form" autocomplete="off">
+                <input class="form_input is-small" name="tagname" placeholder="Nouveau produit" required maxlength="40">
+                <select class="form_input is-small" name="category" id="tag-category"></select>
+                <button class="button is-small" type="submit" id="tag-submit">Ajouter</button>
+                <button class="button is-small is-secondary" type="button" data-action="cancel-edit" id="tag-cancel" hidden>✕</button>
               </form>
+              <p class="library_manage-hint text-size-tiny">Touche un produit pour le modifier, × pour le supprimer.</p>
               <div class="library_list" id="library"></div>
               <div class="library_remove-hint">Relâcher ici pour retirer du menu</div>
-              <p class="library_help text-size-tiny">Glisse un produit vers un repas · Alt/Ctrl pour copier · touche, puis touche un repas sur mobile · Échap annule</p>
+              <p class="library_help text-size-tiny">Glisse un produit vers un repas · Alt/Ctrl pour copier · sur mobile : appui long, ou touche un produit puis un repas · Échap annule</p>
             </aside>
 
             <section class="planner_component" id="planner" aria-label="Planning de la semaine"></section>
