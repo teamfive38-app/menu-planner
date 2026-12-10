@@ -13,6 +13,8 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # Évite un run bloqué pendant des heures si SSH ne répond pas
+    timeout-minutes: 10
     env:
       SSH_HOST: ${{ secrets.SSH_HOST }}
       SSH_USER: ${{ secrets.FTP_USERNAME }}
@@ -27,12 +29,12 @@ jobs:
           sudo apt-get install -y -qq sshpass rsync
           mkdir -p ~/.ssh
           # Empreinte du serveur, pour éviter la question interactive
-          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+          ssh-keyscan -T 15 -H "$SSH_HOST" >> ~/.ssh/known_hosts
 
       # Envoi par rsync via SSH : seuls les fichiers modifiés sont transférés
       - name: Envoyer les fichiers
         run: |
           rsync -rltvz \
             --exclude '.git*' --exclude '.github' --exclude 'README.md' \
-            -e "sshpass -e ssh" \
+            -e "sshpass -e ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4" \
             ./ "$SSH_USER@$SSH_HOST:$REMOTE_DIR"
