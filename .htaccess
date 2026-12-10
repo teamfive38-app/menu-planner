@@ -1,0 +1,7 @@
+# La page d'accueil est toujours revérifiée auprès du serveur,
+# pour que les nouvelles versions des CSS/JS soient prises en compte tout de suite
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
