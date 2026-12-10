@@ -13,35 +13,30 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # Évite un run bloqué pendant des heures si SSH ne répond pas
+    # Évite un run bloqué pendant des heures si le serveur ne répond pas
     timeout-minutes: 10
-    env:
-      SSH_HOST: ${{ secrets.SSH_HOST }}
-      SSH_USER: ${{ secrets.FTP_USERNAME }}
-      SSHPASS: ${{ secrets.FTP_PASSWORD }}
-      REMOTE_DIR: /home/teamfivejr/www/planner/
     steps:
       - uses: actions/checkout@v5
 
-      - name: Préparer SSH
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq sshpass rsync
-          mkdir -p ~/.ssh
-          # Empreinte du serveur, pour éviter la question interactive
-          ssh-keyscan -T 15 -H "$SSH_HOST" >> ~/.ssh/known_hosts
-
-      # Version dans les URL des CSS/JS : force les navigateurs à recharger après chaque déploiement
+      # Version dans les URL des CSS/JS (force le rechargement) et à côté du titre
       - name: Versionner les fichiers
         run: |
-          # Version affichée à côté du titre : n° de déploiement + date (heure de Paris)
+          # n° de déploiement + date (heure de Paris)
           BUILD="v${GITHUB_RUN_NUMBER} · $(TZ=Europe/Paris date +'%d/%m %H:%M')"
           sed -i -e "s/__VERSION__/${GITHUB_SHA::8}/g" -e "s|__BUILD__|${BUILD}|g" index.html
 
-      # Envoi par rsync via SSH : seuls les fichiers modifiés sont transférés
-      - name: Envoyer les fichiers
-        run: |
-          rsync -rltvz \
-            --exclude '.git*' --exclude '.github' --exclude 'README.md' \
-            -e "sshpass -e ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4" \
-            ./ "$SSH_USER@$SSH_HOST:$REMOTE_DIR"
+      # Envoi FTP (l'hébergeur refuse FTPS, et SSH ne répond pas depuis GitHub)
+      # Seuls les fichiers modifiés sont transférés
+      - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          # Chemin vu par le compte FTP (racine FTP = /home/teamfivejr)
+          server-dir: /www/planner/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            README.md
