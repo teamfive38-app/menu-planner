@@ -1,0 +1,32 @@
+name: Déploiement WordPress
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # bouton "Run workflow" dans l'onglet Actions
+
+# Un seul déploiement à la fois
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Envoi FTPS : seuls les fichiers modifiés sont transférés
+      - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          # Chemin vu par le compte FTP (racine FTP = /home/teamfivejr)
+          server-dir: /www/planner/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            README.md
