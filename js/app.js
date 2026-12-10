@@ -17,6 +17,7 @@
   // Clés de stockage : le menu garde le format et la clé de l'ancienne version (données conservées)
   const KEY_STORE = 'menu-planner.store.v1';
   const KEY_TAGS = 'menu-planner.tags.v2';
+  const KEY_COLLAPSED = 'menu-planner.collapsed.v1';
   const OLD_KEYS = {
     custom: 'menu-planner.custom-tags.v1',
     deleted: 'menu-planner.deleted-tag-ids.v1',
@@ -80,6 +81,7 @@
     category: 'all',
     selectedTagId: null,
     managing: false,
+    collapsed: new Set(loadJSON(KEY_COLLAPSED, [])), // catégories repliées dans la liste
     editingId: null,
   };
   const history = [];
@@ -200,9 +202,12 @@
         .filter(t => t.category === cat && (!q || normalize(t.name).includes(q)))
         .sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }));
       if (!tags.length) return '';
-      return `<div class="library_group" style="--cat: var(--cat-${cat})">` +
-        `<h2 class="library_group-title">${label} <span class="library_group-count">${tags.length}</span></h2>` +
-        `<div class="library_chips">${tags.map(t => chipHTML(t, 'library')).join('')}</div></div>`;
+      // Pendant une recherche, tout est déplié pour voir les résultats
+      const open = q || !state.collapsed.has(cat);
+      return `<div class="library_group${open ? '' : ' is-collapsed'}" style="--cat: var(--cat-${cat})">` +
+        `<h2 class="library_group-head"><button type="button" class="library_group-title" data-action="toggle-group" data-cat="${cat}" aria-expanded="${!!open}">` +
+        `${label} <span class="library_group-count">${tags.length}</span><span class="library_group-chevron" aria-hidden="true">▾</span></button></h2>` +
+        (open ? `<div class="library_chips">${tags.map(t => chipHTML(t, 'library')).join('')}</div>` : '') + `</div>`;
     }).join('');
     $('#library').innerHTML = html || `<p class="library_empty">Aucun produit trouvé.</p>`;
     markSelection();
@@ -569,6 +574,13 @@
         markSelection();
         break;
       case 'cancel-edit': stopEdit(); markSelection(); break;
+      case 'toggle-group': {
+        const cat = el.dataset.cat;
+        if (state.collapsed.has(cat)) state.collapsed.delete(cat); else state.collapsed.add(cat);
+        localStorage.setItem(KEY_COLLAPSED, JSON.stringify([...state.collapsed]));
+        renderLibrary();
+        break;
+      }
       case 'export-tags':
         download(`menu-planner-tags_${toISO(new Date())}.json`, { version: 1, exportedAt: new Date().toISOString(), tags: state.tags });
         closeMenus();
