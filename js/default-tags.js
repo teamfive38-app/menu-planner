@@ -351,3 +351,24 @@ window.DEFAULT_TAGS = [
     "category": "carb"
   }
 ];
+
+// Icônes : mot-clé (nom sans accents ni ligatures, en minuscules) → emoji. Le premier mot-clé trouvé dans le nom gagne,
+// donc les noms composés passent avant les noms simples (ex. "tomates farcies" avant "tomate").
+window.TAG_ICONS = [
+  ['tomates farcies', '🫑'], ['nouille', '🍜'], ['pad thai', '🥢'], ['petits pois', '🟢'], ['petit pois', '🟢'], ['chou-fleur', '🤍'],
+  ['choucroute', '🥨'], ['saucisson', '🌭'], ['cordon bleu', '🥪'], ['filet mignon', '🐖'], ['roti de dinde', '🦃'],
+  ['blanquette', '🐄'], ['curry', '🍛'], ['restes', '♻️'], ['resto', '🍽️'],
+  ['poulet', '🍗'], ['dinde', '🦃'], ['boeuf', '🥩'], ['steak', '🥩'], ['steack', '🥩'], ['paleron', '🥩'],
+  ['canard', '🦆'], ['jambon', '🍖'], ['boudin', '⚫'], ['cervelas', '🌭'], ['diot', '🌭'],
+  ['saumon', '🍣'], ['thon', '🐠'], ['moule', '🦪'], ['poisson', '🐟'], ['oeuf', '🥚'],
+  ['risotto', '🍙'], ['riz', '🍚'], ['pates', '🍝'], ['pate', '🥫'], ['crozet', '🟨'], ['frite', '🍟'], ['lentille', '🟤'],
+  ['patate', '🥔'], ['pomme de terre', '🥔'], ['puree', '🍠'], ['polenta', '🌽'], ['quenelle', '🍢'], ['semoule', '🌾'],
+  ['brocoli', '🥦'], ['salade', '🥗'], ['haricot', '🫛'], ['courgette', '🥒'], ['courge', '🎃'], ['ratatouille', '🥘'],
+  ['champignon', '🍄'], ['epinard', '🍃'], ['carotte', '🥕'], ['endive', '🥬'], ['poireau', '🧅'], ['tomate', '🍅'],
+  ['asperge', '🎋'], ['artichaut', '🌿'], ['macedoine', '🌈'], ['aubergine', '🍆'], ['poivron', '🫑'], ['mais', '🌽'],
+  ['lasagne', '🟧'], ['raclette', '🧀'], ['croziflette', '🫕'], ['tartiflette', '🫕'], ['quiche', '🥧'], ['cassoulet', '🫘'],
+  ['ravioli', '🥟'], ['soupe', '🥣'], ['couscous', '🍲'], ['tartine', '🍞'], ['pierrade', '🪨'], ['brandade', '🐡'],
+  ['pizza', '🍕'], ['feuillete', '🥐'], ['chakchouka', '🍳'], ['mexicain', '🌮'], ['crepe', '🥞'], ['burger', '🍔'],
+];
+// Icône par défaut d'une catégorie
+window.CATEGORY_ICONS = { meat: '🍖', fish: '🐟', carb: '🌾', veg: '🥬', dish: '🍽️', special: '⭐' };

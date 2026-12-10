@@ -166,12 +166,29 @@
   function escapeHTML(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
-  function normalize(s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function normalize(s) {
+    return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').toLowerCase();
+  }
+
+  // Icône d'un produit : choisie par l'utilisateur, sinon devinée d'après le nom, sinon celle de la catégorie
+  function guessIcon(name, category) {
+    const n = normalize(name || '');
+    const hit = window.TAG_ICONS.find(([word]) => n.includes(word));
+    return hit ? hit[1] : window.CATEGORY_ICONS[category] || '🍽️';
+  }
+  function tagIcon(tag) { return tag.icon || guessIcon(tag.name, tag.category); }
 
   function chipHTML(tag, source) {
     const name = escapeHTML(tag.name);
+    const icon = `<span class="tag_icon" aria-hidden="true">${escapeHTML(tagIcon(tag))}</span>`;
+    // Dans les repas : icône seule (nom en infobulle et pour les lecteurs d'écran)
+    if (source === 'slot') {
+      return `<span class="tag_chip is-icon" data-cat="${tag.category}" data-tag="${tag.id}" data-source="slot" tabindex="0" title="${name}">` +
+        `${icon}<span class="sr-only">${name}</span>` +
+        `<button class="tag_remove" type="button" aria-label="Retirer ${name}" tabindex="-1">×</button></span>`;
+    }
     return `<span class="tag_chip" data-cat="${tag.category}" data-tag="${tag.id}" data-source="${source}" tabindex="0">` +
-      `<span class="tag_name">${name}</span>` +
+      `${icon}<span class="tag_name">${name}</span>` +
       `<button class="tag_remove" type="button" aria-label="Retirer ${name}" tabindex="-1">×</button></span>`;
   }
 
@@ -600,6 +617,8 @@
     const f = $('#tag-form');
     f.elements.namedItem('tagname').value = tag.name;
     f.elements.namedItem('category').value = tag.category;
+    f.elements.namedItem('icon').value = tag.icon || '';
+    updateIconPlaceholder();
     $('#tag-submit').textContent = 'Enregistrer';
     $('#tag-cancel').hidden = false;
     f.elements.namedItem('tagname').focus();
@@ -609,12 +628,20 @@
     state.editingId = null;
     const f = $('#tag-form');
     f.reset();
+    updateIconPlaceholder();
     $('#tag-submit').textContent = 'Ajouter';
     $('#tag-cancel').hidden = true;
   }
 
-  function submitTag(name, category) {
+  // Le champ icône vide affiche l'icône qui sera utilisée automatiquement
+  function updateIconPlaceholder() {
+    const f = $('#tag-form');
+    f.elements.namedItem('icon').placeholder = guessIcon(f.elements.namedItem('tagname').value, f.elements.namedItem('category').value);
+  }
+
+  function submitTag(name, category, icon) {
     name = name.trim();
+    icon = (icon || '').trim();
     if (!name) return;
     const clash = state.tags.find(t => t.id !== state.editingId && normalize(t.name) === normalize(name) && t.category === category);
     if (clash) { showToast(`« ${clash.name} » existe déjà`); return; }
@@ -622,12 +649,15 @@
     if (state.editingId) {
       const tag = tagById(state.editingId);
       Object.assign(tag, { name, category });
+      if (icon) tag.icon = icon; else delete tag.icon;
       stopEdit();
     } else {
       const tag = { id: `custom-${category}-${slugify(name) || 'tag'}-${Date.now()}`, name, category };
+      if (icon) tag.icon = icon;
       state.tags.push(tag);
       state.selectedTagId = state.managing ? null : tag.id;
       $('#tag-form').reset();
+      updateIconPlaceholder();
     }
     save(); renderLibrary(); renderPlanner();
   }
@@ -670,6 +700,7 @@
       list.forEach(t => {
         if (!isTag(t) || ID_REMAP[t.id]) return;
         const tag = { id: t.id, name: t.name.trim(), category: t.category };
+        if (typeof t.icon === 'string' && t.icon.trim() && t.icon.length <= 8) tag.icon = t.icon.trim();
         const i = state.tags.findIndex(x => x.id === tag.id);
         if (i >= 0) state.tags[i] = tag; else { state.tags.push(tag); added++; }
       });
@@ -734,8 +765,9 @@
   $('#tag-form').addEventListener('submit', e => {
     e.preventDefault();
     const f = e.target;
-    submitTag(f.elements.namedItem('tagname').value, f.elements.namedItem('category').value);
+    submitTag(f.elements.namedItem('tagname').value, f.elements.namedItem('category').value, f.elements.namedItem('icon').value);
   });
+  $('#tag-form').addEventListener('input', updateIconPlaceholder);
   $('#import-tags').addEventListener('change', e => {
     if (e.target.files[0]) importTags(e.target.files[0]);
     e.target.value = ''; closeMenus();
@@ -746,6 +778,7 @@
   });
 
   renderSelects();
+  updateIconPlaceholder();
   renderLibrary();
   renderPlanner();
   save(); // enregistre la migration éventuelle

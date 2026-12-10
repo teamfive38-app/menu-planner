@@ -32,6 +32,7 @@ body {
 }
 button, input, select { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 h1 { margin: 0; }
 
 /* ---------- Client-First globals ---------- */
@@ -101,11 +102,13 @@ h1 { margin: 0; }
 }
 .library_head { display: grid; grid-template-columns: 1fr auto; gap: .5rem; }
 .library_head #search { grid-column: 1 / -1; }
-.library_add { grid-template-columns: 1fr 7rem auto auto; }
 .library_manage-hint { display: none; margin: -.25rem 0 0; color: var(--danger); }
 .library_component.is-managing .library_manage-hint { display: block; }
 .library_component.is-managing .library_chips .tag_chip { cursor: pointer; }
-.library_add { display: grid; grid-template-columns: 1fr 7rem auto; gap: .35rem; }
+.library_add { display: grid; grid-template-columns: 2.6rem 1fr auto auto; gap: .35rem; }
+.library_add-name { grid-column: 2 / -1; }
+.library_add select { grid-column: 1 / 3; }
+.library_add-icon { text-align: center; padding-left: 0; padding-right: 0; }
 .library_list { overflow-y: auto; overscroll-behavior: contain; margin: 0 -.25rem; padding: 0 .25rem; flex: 1; }
 .library_group + .library_group { margin-top: .9rem; }
 .library_group-title {
@@ -157,6 +160,22 @@ body.is-dragging-from-slot .library_remove-hint { display: block; }
 .tag_chip[data-cat="veg"]  { --cat: var(--cat-veg); }
 .tag_chip[data-cat="dish"] { --cat: var(--cat-dish); }
 .tag_chip[data-cat="special"] { --cat: var(--cat-special); }
+.tag_icon { font-size: 1em; line-height: 1; }
+.tag_chip::before { display: none; } /* l'icône remplace la pastille de couleur */
+/* Version icône (dans les repas) : bulle teintée de la couleur de la catégorie */
+.tag_chip.is-icon {
+  position: relative; padding: .3rem .45rem; gap: 0;
+  background: color-mix(in srgb, var(--cat) 12%, white);
+  border-color: color-mix(in srgb, var(--cat) 45%, white);
+}
+.tag_chip.is-icon .tag_icon { font-size: 1.45rem; }
+.tag_chip.is-icon .tag_remove {
+  position: absolute; top: -.4rem; right: -.4rem; width: 1.05rem; height: 1.05rem;
+  background: var(--surface); border: 1px solid var(--border); font-size: .75rem;
+  opacity: 0; transition: opacity .12s;
+}
+.tag_chip.is-icon:hover .tag_remove, .tag_chip.is-icon:focus-visible .tag_remove { opacity: 1; }
+@media (hover: none) { .tag_chip.is-icon .tag_remove { opacity: 1; } }
 .tag_chip.is-replaced { opacity: .45; text-decoration: line-through; }
 
 /* Fantôme qui suit le pointeur */
