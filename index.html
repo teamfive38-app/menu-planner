@@ -60,7 +60,8 @@
                 <button class="button is-small" data-action="toggle-manage" id="manage-btn" aria-pressed="false">Gérer</button>
               </div>
               <form class="library_add" id="tag-form" autocomplete="off">
-                <input class="form_input is-small" name="tagname" placeholder="Nouveau produit" required maxlength="40">
+                <input class="form_input is-small library_add-icon" name="icon" maxlength="8" aria-label="Icône (emoji, vide = automatique)" title="Icône (emoji) — vide = automatique">
+                <input class="form_input is-small library_add-name" name="tagname" placeholder="Nouveau produit" required maxlength="40">
                 <select class="form_input is-small" name="category" id="tag-category"></select>
                 <button class="button is-small" type="submit" id="tag-submit">Ajouter</button>
                 <button class="button is-small is-secondary" type="button" data-action="cancel-edit" id="tag-cancel" hidden>✕</button>
